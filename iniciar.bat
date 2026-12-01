@@ -1,32 +1,41 @@
 @echo off
-rem Inicia o "Quem sou eu?": servidor do jogo + tunnel da Cloudflare (quemsoueu.iagofreire.dev).
+rem Inicia o "Quem sou eu?": servidor do jogo + tunnel da Cloudflare.
+rem Na primeira vez numa maquina, instala o que faltar e prepara o tunnel sozinho.
 rem Abre duas janelas. Para desligar o jogo, feche as duas.
 title Quem sou eu? - iniciar
 cd /d "%~dp0"
 
+rem ---- Node.js ----
+where node >nul 2>&1
+if errorlevel 1 if exist "C:\Program Files\nodejs\node.exe" set "PATH=C:\Program Files\nodejs;%PATH%"
 where node >nul 2>&1
 if errorlevel 1 (
-  echo [ERRO] Node.js nao encontrado. Instale em https://nodejs.org e rode de novo.
+  echo Node.js nao encontrado. Instalando com o winget...
+  winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
+  set "PATH=C:\Program Files\nodejs;%PATH%"
+)
+where node >nul 2>&1
+if errorlevel 1 (
+  echo [ERRO] Nao consegui instalar o Node.js. Instale em https://nodejs.org e rode de novo.
   pause
   exit /b 1
 )
 
+rem ---- cloudflared ----
 set "CLOUDFLARED=cloudflared"
 where cloudflared >nul 2>&1
 if errorlevel 1 set "CLOUDFLARED=C:\Program Files (x86)\cloudflared\cloudflared.exe"
 if not "%CLOUDFLARED%"=="cloudflared" if not exist "%CLOUDFLARED%" (
-  echo [ERRO] cloudflared nao encontrado. Instale com: winget install Cloudflare.cloudflared
+  echo cloudflared nao encontrado. Instalando com o winget...
+  winget install --id Cloudflare.cloudflared -e --accept-source-agreements --accept-package-agreements
+)
+if not "%CLOUDFLARED%"=="cloudflared" if not exist "%CLOUDFLARED%" (
+  echo [ERRO] Nao consegui instalar o cloudflared. Instale com: winget install Cloudflare.cloudflared
   pause
   exit /b 1
 )
 
-if not exist "cloudflared.yml" (
-  echo [ERRO] cloudflared.yml nao esta nesta pasta.
-  echo Copie cloudflared.example.yml para cloudflared.yml e preencha os dados ^(veja o README^).
-  pause
-  exit /b 1
-)
-
+rem ---- Dependencias do jogo ----
 if not exist "node_modules" (
   echo Instalando dependencias...
   call npm install --omit=dev
@@ -35,6 +44,13 @@ if not exist "node_modules" (
     pause
     exit /b 1
   )
+)
+
+rem ---- Tunnel: cria, baixa as credenciais e gera o cloudflared.yml se precisar ----
+node scripts\setup-tunnel.js "%CLOUDFLARED%"
+if errorlevel 1 (
+  pause
+  exit /b 1
 )
 
 netstat -ano | findstr /r /c:":3000 .*LISTENING" >nul
@@ -55,8 +71,9 @@ echo Iniciando o tunnel da Cloudflare...
 start "Quem sou eu - tunnel" cmd /k ""%CLOUDFLARED%" tunnel --config cloudflared.yml run"
 
 echo.
-echo Pronto! Em alguns segundos o jogo estara em:
-echo   https://quemsoueu.iagofreire.dev
+echo Pronto! Em alguns segundos o jogo estara no ar (endereco acima).
+echo Rode o jogo em UMA maquina por vez: com duas ligadas, a Cloudflare divide
+echo os jogadores entre elas e as salas somem.
 echo.
 echo Para desligar, feche as janelas "Quem sou eu - servidor" e "Quem sou eu - tunnel".
-timeout /t 8 >nul
+timeout /t 10 >nul

@@ -6,6 +6,8 @@ Na sua vez, faça perguntas de sim/não até descobrir quem você é.
 
 **Jogue em:** https://quemsoueu.iagofreire.dev
 
+![Tela inicial do Quem sou eu?](docs/inicio.png)
+
 ## Como jogar
 
 1. Alguém cria uma sala e recebe um **código de 4 letras** (ou um link para mandar no grupo).
@@ -84,8 +86,19 @@ cloudflared tunnel --config cloudflared.yml run
 
 ### Windows: tudo com dois cliques
 
-O arquivo `iniciar.bat` confere as dependências e abre duas janelas: o servidor do jogo e o tunnel.
-Para desligar, feche as duas janelas.
+O arquivo `iniciar.bat` faz tudo sozinho e abre duas janelas: o servidor do jogo e o tunnel.
+Na primeira vez numa máquina ele:
+
+1. Instala o Node.js e o `cloudflared` com o `winget`, se faltarem.
+2. Roda `scripts/setup-tunnel.js`, que pede o login na Cloudflare pelo navegador (só se a máquina
+   ainda não tiver o `cert.pem`), **cria o tunnel** se ele não existir ou **baixa as credenciais**
+   se ele já existir em outra máquina, aponta o DNS e gera o `cloudflared.yml`.
+
+Para usar outro domínio ou nome de tunnel, defina `QSE_HOSTNAME` e `QSE_TUNNEL` antes de rodar
+(por exemplo `set QSE_HOSTNAME=jogo.seudominio.com`). Para desligar, feche as duas janelas.
+
+> Rode o jogo em **uma máquina por vez**. Com o mesmo tunnel ligado em duas, a Cloudflare divide os
+> jogadores entre os dois servidores e as salas deixam de funcionar.
 
 ## Estrutura
 
@@ -95,6 +108,7 @@ game.js          Regras do jogo, sem rede (salas, sorteio, turnos, chutes, confi
 public/          Página do jogo (HTML, CSS e JavaScript sem build)
 test/            Testes (node:test) das regras e de uma partida completa via socket
 iniciar.bat      Inicia servidor + tunnel no Windows
+scripts/         setup-tunnel.js: cria o tunnel / baixa as credenciais e gera o cloudflared.yml
 ```
 
 Tecnologias: Node.js, Express, Socket.IO. As salas ficam só na memória — reiniciar o servidor

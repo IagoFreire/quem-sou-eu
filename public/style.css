@@ -311,9 +311,10 @@ input::placeholder { color: #a89a8a; font-weight: 400; }
 .toast {
   position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 160%);
   background: var(--ink); color: var(--paper); padding: .8rem 1.2rem; border-radius: 10px;
-  font-weight: 600; transition: transform .35s var(--ease); z-index: 20; max-width: calc(100% - 2rem);
+  font-weight: 600; transition: transform .35s var(--ease), opacity .35s var(--ease); z-index: 20; max-width: calc(100% - 2rem);
+  opacity: 0; pointer-events: none;
 }
-.toast.show { transform: translate(-50%, 0); }
+.toast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
 
 @media (max-width: 760px) {
   .home-grid { grid-template-columns: 1fr; }
