@@ -35,15 +35,25 @@ if not "%CLOUDFLARED%"=="cloudflared" if not exist "%CLOUDFLARED%" (
   exit /b 1
 )
 
+rem ---- Atualiza o codigo (git pull) ----
+where git >nul 2>&1
+if errorlevel 1 (
+  echo [AVISO] Git nao encontrado: usando o codigo que ja esta nesta pasta.
+) else if not exist ".git" (
+  echo [AVISO] Esta pasta nao veio do git clone: usando o codigo que ja esta aqui.
+) else (
+  echo Buscando a versao mais recente no GitHub...
+  git pull --ff-only
+  if errorlevel 1 echo [AVISO] Nao consegui atualizar ^(sem internet ou arquivos alterados aqui^). Seguindo com a versao atual.
+)
+
 rem ---- Dependencias do jogo ----
-if not exist "node_modules" (
-  echo Instalando dependencias...
-  call npm install --omit=dev
-  if errorlevel 1 (
-    echo [ERRO] Falha no npm install.
-    pause
-    exit /b 1
-  )
+echo Conferindo dependencias...
+call npm install --omit=dev --no-audit --no-fund
+if errorlevel 1 (
+  echo [ERRO] Falha no npm install.
+  pause
+  exit /b 1
 )
 
 rem ---- Tunnel: cria, baixa as credenciais e gera o cloudflared.yml se precisar ----

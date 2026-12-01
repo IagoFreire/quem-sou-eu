@@ -87,6 +87,8 @@ cloudflared tunnel --config cloudflared.yml run
 ### Windows: tudo com dois cliques
 
 O arquivo `iniciar.bat` faz tudo sozinho e abre duas janelas: o servidor do jogo e o tunnel.
+Toda vez ele roda `git pull` antes (se a pasta veio do `git clone`), então fechar as janelas e
+abrir o `.bat` de novo já sobe a versão mais recente.
 Na primeira vez numa máquina ele:
 
 1. Instala o Node.js e o `cloudflared` com o `winget`, se faltarem.
