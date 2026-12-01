@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quem sou eu?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand"><a href="/" id="homeLink" title="Voltar ao início">Quem sou <em>eu?</em></a></h1>
+    <div class="topbar-right" id="roomBadge" hidden>
+      <span class="badge-label">sala</span>
+      <button class="code-chip" id="codeChip" type="button" title="Copiar link da sala"></button>
+      <button class="ghost small" id="leaveBtn" type="button">Sair</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- HOME -->
+    <section class="screen" id="screen-home" hidden>
+      <div class="home-grid">
+        <div class="pitch">
+          <div class="note note-big tilt-l">
+            <span class="note-pin"></span>
+            <p class="hand">Cada um ganha um personagem na testa.</p>
+            <p class="hand">Só você não sabe qual é o seu.</p>
+          </div>
+          <ol class="steps">
+            <li>Entre numa sala pelo código ou pelo link.</li>
+            <li>O host inicia e cada um escolhe o personagem de um amigo sorteado.</li>
+            <li>Na sua vez, você tem <strong>1 minuto</strong> para fazer uma pergunta.</li>
+            <li>Quando todos respondem, a vez passa sozinha. Na sua vez, pode chutar quem você é: errou, perde a vez.</li>
+            <li>Quem acerta sai da roda e o jogo segue até todos acertarem ou o host encerrar.</li>
+          </ol>
+        </div>
+        <form class="card join-card" id="homeForm" autocomplete="off">
+          <p class="eyebrow" id="linkJoinTitle" hidden></p>
+          <label class="field">
+            <span>Seu nome</span>
+            <input id="nameInput" maxlength="20" placeholder="Como te chamam?" required>
+          </label>
+
+          <!-- Entrando por link com código: só o nome -->
+          <div class="link-join" id="linkJoin" hidden>
+            <button class="primary" type="submit" data-intent="join" id="linkJoinBtn">Entrar na sala</button>
+            <button class="ghost small" type="button" id="notThisRoom">Criar ou entrar em outra sala</button>
+          </div>
+
+          <!-- Tela inicial normal -->
+          <div class="home-full" id="homeFull">
+            <fieldset class="settings" id="createSettings">
+              <legend>Opções da sala</legend>
+              <label class="switch"><input type="checkbox" name="liveMode"><span><b>Modo ao vivo</b><small>Perguntas faladas (call/presencial): ninguém digita, só respostas prontas e sem histórico.</small></span></label>
+              <label class="switch"><input type="checkbox" name="history" checked><span><b>Histórico</b><small>Mostra as perguntas e respostas anteriores.</small></span></label>
+              <label class="switch"><input type="checkbox" name="writtenAnswers" checked><span><b>Respostas escritas</b><small>Além de Sim/Não/Talvez, permite digitar uma resposta.</small></span></label>
+            </fieldset>
+            <button class="primary" type="submit" data-intent="create">Criar sala</button>
+            <div class="divider"><span>ou entre com um código</span></div>
+            <div class="join-row">
+              <input id="codeInput" maxlength="4" placeholder="ABCD" class="code-input" aria-label="Código da sala">
+              <button class="secondary" type="submit" data-intent="join">Entrar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- LOBBY -->
+    <section class="screen" id="screen-lobby" hidden>
+      <div class="lobby-head">
+        <p class="eyebrow">Passe o código para a galera</p>
+        <button class="giant-code" id="giantCode" type="button" title="Copiar link"></button>
+        <p class="muted" id="copyHint">Toque no código para copiar o link</p>
+      </div>
+      <ul class="player-wall" id="lobbyPlayers"></ul>
+      <div class="lobby-settings" id="lobbySettings"></div>
+      <div class="actions" id="lobbyActions"></div>
+    </section>
+
+    <!-- ESCOLHA -->
+    <section class="screen" id="screen-choosing" hidden>
+      <form class="card choose-card" id="chooseForm" autocomplete="off">
+        <p class="eyebrow">Sorteio feito</p>
+        <h2>Escolha o personagem de <span class="target" id="targetName"></span></h2>
+        <p class="muted">Ele não vai ver. Todo mundo vai.</p>
+        <input id="characterInput" maxlength="40" placeholder="Ex.: Shrek, Neymar, Hermione…" required>
+        <button class="primary" type="submit" id="chooseBtn">Confirmar</button>
+        <p class="saved" id="chooseSaved" hidden></p>
+      </form>
+      <div class="progress-block">
+        <p class="eyebrow">Quem já escolheu</p>
+        <ul class="chips" id="chosenList"></ul>
+      </div>
+      <div class="actions" id="chooseActions"></div>
+    </section>
+
+    <!-- JOGO -->
+    <section class="screen" id="screen-playing" hidden>
+      <div class="board" id="board"></div>
+      <div class="turn-panel card" id="turnPanel"></div>
+      <div class="actions host-tools" id="hostTools"></div>
+      <details class="history" id="historyBox">
+        <summary>Perguntas anteriores</summary>
+        <div class="tabs" id="historyTabs" role="group" aria-label="Filtrar histórico"></div>
+        <ol class="history-list" id="historyList"></ol>
+      </details>
+    </section>
+
+    <!-- FIM -->
+    <section class="screen" id="screen-ended" hidden>
+      <div class="ended-head">
+        <p class="eyebrow">Fim de jogo</p>
+        <h2 id="winnerTitle"></h2>
+        <ol class="ranking" id="ranking"></ol>
+      </div>
+      <div class="board" id="revealBoard"></div>
+      <div class="actions" id="endedActions"></div>
+      <section class="history end-history" aria-labelledby="endHistoryTitle">
+        <h3 id="endHistoryTitle">Histórico da partida</h3>
+        <div class="tabs" id="endHistoryTabs" role="group" aria-label="Filtrar histórico"></div>
+        <ol class="history-list" id="endHistoryList"></ol>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <small class="version" id="version"></small>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

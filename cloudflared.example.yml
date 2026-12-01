@@ -1,0 +1,10 @@
+# Modelo de configuração do Cloudflare Tunnel.
+# Copie para cloudflared.yml e troque os valores (veja o README).
+tunnel: SEU-TUNNEL-ID
+credentials-file: C:\Users\SEU-USUARIO\.cloudflared\SEU-TUNNEL-ID.json
+no-autoupdate: true
+
+ingress:
+  - hostname: quemsoueu.seudominio.com
+    service: http://localhost:3000
+  - service: http_status:404

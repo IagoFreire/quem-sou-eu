@@ -1,0 +1,12 @@
+node_modules/
+
+# Configuração do tunnel da Cloudflare: tem o ID do tunnel e caminhos da sua máquina.
+# Use cloudflared.example.yml como modelo.
+cloudflared.yml
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

@@ -1,0 +1,28 @@
+{
+  "name": "quem-sou-eu",
+  "version": "1.0.0",
+  "description": "Jogo online de adivinhação 'Quem sou eu?' com salas por código, para jogar com amigos pelo navegador",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test test/flow.test.js test/guess.test.js",
+    "start": "node server.js"
+  },
+  "keywords": [
+    "jogo",
+    "quem-sou-eu",
+    "socket.io"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^4.22.3",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
